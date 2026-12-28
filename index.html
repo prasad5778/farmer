@@ -21,16 +21,12 @@
       background: linear-gradient(120deg, #14532d, #388e3c);
       color: white;
       text-align: center;
-      padding: 25px 15px;
+      padding: 25px;
     }
 
     header h1 {
       margin: 0;
       font-size: 32px;
-    }
-
-    header p {
-      margin-bottom: 0;
     }
 
     .container {
@@ -47,36 +43,12 @@
       text-align: center;
     }
 
-    .hero h2 {
-      font-size: 30px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 15px;
-      margin: 20px 0;
-    }
-
-    .stat, .card {
+    .card {
       background: white;
       border-radius: 15px;
       padding: 20px;
-      box-shadow: 0 4px 15px #00000012;
-    }
-
-    .stat {
-      text-align: center;
-    }
-
-    .stat strong {
-      display: block;
-      font-size: 24px;
-      color: #237a39;
-    }
-
-    .card {
       margin-top: 20px;
+      box-shadow: 0 4px 15px #00000012;
     }
 
     .tractor-image {
@@ -84,10 +56,10 @@
       text-align: center;
       padding: 35px;
       border-radius: 12px;
-      font-size: 80px;
+      font-size: 70px;
     }
 
-    input {
+    input, select {
       width: 100%;
       padding: 12px;
       margin: 10px 0;
@@ -104,8 +76,8 @@
       padding: 13px 18px;
       border-radius: 9px;
       cursor: pointer;
-      text-decoration: none;
       font-size: 16px;
+      text-decoration: none;
       margin: 5px 5px 5px 0;
     }
 
@@ -123,6 +95,23 @@
       display: none;
     }
 
+    #brandList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .brand-item {
+      background: #e8f5e9;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .status {
+      color: #237a39;
+      font-weight: bold;
+    }
+
     footer {
       text-align: center;
       padding: 25px;
@@ -130,8 +119,12 @@
     }
 
     @media (max-width: 600px) {
-      .hero h2 {
-        font-size: 24px;
+      header h1 {
+        font-size: 26px;
+      }
+
+      .hero {
+        padding: 25px 15px;
       }
     }
   </style>
@@ -148,177 +141,243 @@
 
     <section class="hero">
       <h2>Welcome to Rent Tractor</h2>
-      <p>Helping farmers rent tractors easily and affordably.</p>
-      <p>🌿 Grow More • Rent Smarter • Farm Better 🌿</p>
-    </section>
-
-    <section class="stats">
-      <div class="stat">
-        <strong>1</strong>
-        Tractor Available
-      </div>
-
-      <div class="stat">
-        <strong>₹500</strong>
-        Rent Per Hour
-      </div>
-
-      <div class="stat">
-        <strong>Ichalkaranji</strong>
-        Location
-      </div>
+      <p>Grow More • Rent Smarter • Farm Better</p>
     </section>
 
     <section class="card">
       <h2>🔎 Search Tractor</h2>
 
-      <label for="search">Search by tractor or location</label>
+      <label for="company">Select Tractor Company</label>
+      <select id="company">
+        <option value="">All Companies</option>
+      </select>
+
+      <label for="search">Search Tractor or Location</label>
       <input
         type="text"
         id="search"
         placeholder="Enter tractor name or village"
-        oninput="searchTractor()"
       >
     </section>
 
-    <section class="card" id="tractorCard">
+    <section class="card">
+      <h2>🚜 Available Tractor</h2>
 
-      <div class="tractor-image">🚜 🌾</div>
+      <div id="tractorCard">
+        <div class="tractor-image">🚜 🌾</div>
 
-      <h2>TATA Tractor</h2>
+        <h2>TATA Tractor</h2>
 
-      <p>👤 <b>Owner:</b> Prasad Ainapure</p>
-      <p>📍 <b>Location:</b> Ichalkaranji</p>
-      <p>📞 <b>Contact:</b> 7248929796</p>
+        <p>👤 <b>Owner:</b> Pooja Ainapure</p>
+        <p>📍 <b>Location:</b> Ichalkaranji</p>
+        <p class="price">₹500 / Hour</p>
 
-      <p class="price">₹500 / Hour</p>
+        <h3>🕒 Calculate Rental Cost</h3>
 
-      <h3>🕒 Calculate Rental Cost</h3>
+        <label for="hours">Number of Hours</label>
+        <input
+          type="number"
+          id="hours"
+          min="1"
+          max="100"
+          value="1"
+        >
 
-      <label for="hours">Number of hours</label>
-      <input
-        type="number"
-        id="hours"
-        min="1"
-        max="100"
-        value="1"
-        oninput="calculateRent()"
-      >
+        <h3 id="total">Total Rent: ₹500</h3>
 
-      <h3 id="total">Total Rent: ₹500</h3>
+        <a class="button" href="tel:8007059772">
+          📞 Call Owner
+        </a>
 
-      <a class="button" href="tel:7248929796">
-        📞 Call Owner
-      </a>
+        <button type="button" id="whatsappButton">
+          💬 Enquiry on Owner's WhatsApp
+        </button>
 
-      <button type="button" onclick="bookTractor()">
-        💬 WhatsApp Inquiry
-      </button>
+        <p id="messageStatus" class="status" aria-live="polite"></p>
+
+        <p>
+          <small>
+            Confirm availability, transport charges and final
+            rental price with the owner before booking.
+          </small>
+        </p>
+      </div>
+
+      <p id="noResults" class="hidden">
+        No matching tractor available yet.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>🌿 Tractor Companies</h2>
+      <div id="brandList"></div>
 
       <p>
         <small>
-          Please confirm availability, transport charges
-          and final rental price with the owner.
+          Only TATA currently has a rental listing.
+          Other brands are available for browsing.
         </small>
-      </p>
-
-    </section>
-
-    <p id="noResults" class="hidden">
-      No matching tractor found.
-    </p>
-
-    <section class="card">
-      <h2>🌱 About Rent Tractor</h2>
-
-      <p>
-        Rent Tractor connects farmers with tractor owners
-        for convenient agricultural equipment rental.
-      </p>
-
-      <p>
-        Our goal is to make farming easier and help
-        farmers find tractors near their villages.
       </p>
     </section>
 
   </main>
 
   <footer>
-    🌾 Rent Tractor © 2026 | Made for Farmers 🚜
+    🌾 Rent Tractor | Made for Farmers 🚜
   </footer>
 
   <script>
-    const hourlyRate = 500;
+    const companies = [
+      "Mahindra",
+      "Swaraj",
+      "Sonalika",
+      "TAFE",
+      "Massey Ferguson",
+      "Eicher",
+      "Escorts Kubota",
+      "Farmtrac",
+      "Powertrac",
+      "ACE",
+      "VST",
+      "Indo Farm",
+      "Preet",
+      "Captain",
+      "Standard",
+      "Force Motors",
+      "John Deere",
+      "New Holland",
+      "Kubota",
+      "CLAAS",
+      "Case IH",
+      "Fendt",
+      "Deutz-Fahr",
+      "Valtra",
+      "SAME",
+      "Landini",
+      "McCormick",
+      "Yanmar",
+      "Zetor",
+      "Lamborghini Trattori",
+      "TATA"
+    ];
 
-    function calculateRent() {
-      const hours = Number(
-        document.getElementById("hours").value
-      );
+    const owner = {
+      name: "Pooja Ainapure",
+      phone: "8007059772",
+      tractor: "TATA",
+      location: "Ichalkaranji",
+      hourlyRate: 500
+    };
 
-      const total = document.getElementById("total");
+    const companySelect = document.getElementById("company");
+    const brandList = document.getElementById("brandList");
+    const searchInput = document.getElementById("search");
+    const hoursInput = document.getElementById("hours");
+    const totalElement = document.getElementById("total");
+    const tractorCard = document.getElementById("tractorCard");
+    const noResults = document.getElementById("noResults");
+    const messageStatus = document.getElementById("messageStatus");
+
+    companies.forEach(function(company) {
+      const option = document.createElement("option");
+      option.value = company;
+      option.textContent = company;
+      companySelect.appendChild(option);
+
+      const item = document.createElement("div");
+      item.className = "brand-item";
+      item.textContent = "🚜 " + company;
+      brandList.appendChild(item);
+    });
+
+    function getValidHours() {
+      const raw = hoursInput.value.trim();
+      const hours = Number(raw);
 
       if (
+        raw === "" ||
         !Number.isInteger(hours) ||
         hours < 1 ||
         hours > 100
       ) {
-        total.textContent = "Enter 1 to 100 hours";
+        return null;
+      }
+
+      return hours;
+    }
+
+    function calculateRent() {
+      const hours = getValidHours();
+
+      if (hours === null) {
+        totalElement.textContent = "Enter 1 to 100 hours";
         return;
       }
 
-      const amount = hours * hourlyRate;
+      const amount = hours * owner.hourlyRate;
 
-      total.textContent =
+      totalElement.textContent =
         "Total Rent: ₹" + amount.toLocaleString("en-IN");
     }
 
     function searchTractor() {
-      const search = document
-        .getElementById("search")
-        .value
-        .toLowerCase()
-        .trim();
+      const selectedCompany = companySelect.value;
+      const search = searchInput.value.toLowerCase().trim();
 
       const tractorDetails =
-        "tata tractor prasad ainapure ichalkaranji";
+        "tata tractor pooja ainapure ichalkaranji";
 
-      const card = document.getElementById("tractorCard");
-      const noResults = document.getElementById("noResults");
+      const found =
+        (selectedCompany === "" ||
+          selectedCompany === owner.tractor) &&
+        tractorDetails.includes(search);
 
-      const found = tractorDetails.includes(search);
-
-      card.classList.toggle("hidden", !found);
+      tractorCard.classList.toggle("hidden", !found);
       noResults.classList.toggle("hidden", found);
     }
 
     function bookTractor() {
-      const hours = Number(
-        document.getElementById("hours").value
-      );
+      const hours = getValidHours();
 
-      if (
-        !Number.isInteger(hours) ||
-        hours < 1 ||
-        hours > 100
-      ) {
-        alert("Please enter a valid number of hours.");
+      if (hours === null) {
+        messageStatus.textContent =
+          "Please enter 1 to 100 rental hours.";
         return;
       }
 
+      const amount = hours * owner.hourlyRate;
+
       const message =
-        "Hello Prasad Ainapure, " +
-        "I want to rent your TATA tractor in Ichalkaranji " +
-        "for " + hours + " hour(s). " +
-        "The listed price is ₹500 per hour. " +
-        "Is the tractor available?";
+        "Hello " + owner.name + ", " +
+        "I want to rent your " + owner.tractor +
+        " tractor in " + owner.location +
+        " for " + hours + " hour(s). " +
+        "The estimated rent is ₹" + amount +
+        " at ₹" + owner.hourlyRate +
+        " per hour. Is the tractor available?";
 
       const whatsappURL =
-        "https://wa.me/918007059772?text=" +
+        "https://wa.me/91" +
+        owner.phone +
+        "?text=" +
         encodeURIComponent(message);
 
-      window.open(whatsappURL, "_blank");
+      messageStatus.textContent =
+        "Opening the owner's WhatsApp chat. Press Send to submit your enquiry.";
+
+      window.location.href = whatsappURL;
     }
+
+    companySelect.addEventListener("change", searchTractor);
+    searchInput.addEventListener("input", searchTractor);
+    hoursInput.addEventListener("input", calculateRent);
+
+    document
+      .getElementById("whatsappButton")
+      .addEventListener("click", bookTractor);
+
+    calculateRent();
+    searchTractor();
   </script>
 
 </body>
