@@ -1,5 +1,325 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sheti Tractor | Tractor Rental</title><style>
-:root{font-family:system-ui,Arial,sans-serif;color:#183125;background:#f5f8f1}*{box-sizing:border-box}body{margin:0}header{background:#17633a;color:white;padding:20px max(18px,calc((100vw - 1000px)/2))}header h1{margin:0;font-size:1.7rem}header p{margin:7px 0 0;color:#e2f5e6}.wrap{max-width:1000px;margin:auto;padding:22px 16px}.hero{background:#e3f3db;border-radius:18px;padding:25px;margin-bottom:20px}.hero h2{font-size:1.8rem;margin:0 0 8px}.hero p{margin:0}.filters,.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}label{display:block;font-size:.9rem;font-weight:650;margin-bottom:5px}input,select,textarea{width:100%;padding:11px;border:1px solid #aec8b4;border-radius:9px;font:inherit;background:white}button{border:0;background:#17633a;color:white;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}button.secondary{background:#e6efe8;color:#185a36}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:15px}.card{background:white;border:1px solid #dbe8d8;border-radius:16px;padding:18px;box-shadow:0 3px 12px #173b1710}.tractor{font-size:3rem;background:#f0f7e7;border-radius:12px;text-align:center;padding:12px}.card h3{margin:12px 0 6px}.tag{display:inline-block;background:#e4f3df;color:#1c6338;padding:4px 9px;border-radius:50px;font-size:.8rem}.price{font-size:1.2rem;font-weight:800;margin:10px 0}.muted{color:#56705c}.panel{background:white;padding:20px;border-radius:16px;margin-top:24px;border:1px solid #dbe8d8}dialog{border:0;border-radius:16px;max-width:460px;width:calc(100% - 24px);padding:22px;box-shadow:0 12px 60px #0005}dialog::backdrop{background:#0009}dialog h2{margin-top:0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}#notice{min-height:1.5em;color:#17633a;font-weight:600}footer{text-align:center;color:#56705c;padding:22px;font-size:.85rem}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d39d29} @media(max-width:400px){.hero h2{font-size:1.4rem}}
-</style></head><body><header><h1>🚜 Sheti Tractor</h1><p>Find tractors for your farm | शेतासाठी ट्रॅक्टर भाड्याने</p></header><main class="wrap"><section class="hero"><h2>Rent a tractor near your farm</h2><p>Browse equipment, compare hourly rates, and prepare a booking request.</p></section><section aria-label="Find tractors"><div class="filters"><div><label for="location">Village or area</label><input id="location" placeholder="e.g. Baramati"></div><div><label for="type">Equipment</label><select id="type"><option value="all">All equipment</option><option>Tractor</option><option>Rotavator</option><option>Cultivator</option><option>Trolley</option></select></div><div><label for="budget">Maximum hourly rate (₹)</label><input id="budget" type="number" min="0" max="100000" placeholder="Any budget"></div></div><div class="actions"><button id="search">Search tractors</button><button class="secondary" id="clear">Clear filters</button></div></section><section><h2>Available listings <small class="muted" id="count"></small></h2><p class="muted">Sample listings for demonstration only. Prices and availability are not verified.</p><div class="cards" id="cards"></div></section><section class="panel"><h2>Own a tractor?</h2><p>Add your equipment to this demo on your device. Listings are not shared online.</p><form id="owner"><div class="formgrid"><div><label for="ownerName">Owner name</label><input id="ownerName" required maxlength="60"></div><div><label for="ownerArea">Village / area</label><input id="ownerArea" required maxlength="60"></div><div><label for="ownerType">Equipment type</label><select id="ownerType"><option>Tractor</option><option>Rotavator</option><option>Cultivator</option><option>Trolley</option></select></div><div><label for="ownerRate">Hourly rate ₹</label><input id="ownerRate" type="number" required min="1" max="100000"></div></div><div class="actions"><button type="submit">Add demo listing</button></div></form><p id="notice" aria-live="polite"></p></section></main><dialog id="booking"><form id="bookingForm"><h2>Request a booking</h2><p id="chosen"></p><label for="farmer">Your name</label><input id="farmer" required maxlength="60"><label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" title="Enter a 10-digit mobile number" required placeholder="10-digit number"><label for="date">Required date</label><input id="date" type="date" required><label for="hours">Hours needed</label><input id="hours" type="number" min="1" max="24" value="2" required><p class="muted" id="estimate"></p><div class="actions"><button type="submit">Copy booking request</button><button type="button" class="secondary" id="close">Cancel</button></div><p id="bookingNotice" aria-live="polite"></p></form></dialog><footer>Prototype only. No real bookings, payments, owner contact or live availability are connected.</footer><script>
-(()=>{const sample=[{name:'Mahindra 575 DI',type:'Tractor',area:'Baramati',rate:850,owner:'Demo Owner A'},{name:'Swaraj 744 FE',type:'Tractor',area:'Indapur',rate:900,owner:'Demo Owner B'},{name:'Rotavator Service',type:'Rotavator',area:'Daund',rate:1200,owner:'Demo Owner C'},{name:'Farm Trolley',type:'Trolley',area:'Pune Rural',rate:600,owner:'Demo Owner D'},{name:'Cultivator Service',type:'Cultivator',area:'Baramati',rate:700,owner:'Demo Owner E'}];let listings=[...sample],selected=null;const $=id=>document.getElementById(id),cards=$('cards');function render(){const loc=$('location').value.trim().toLowerCase(),type=$('type').value,budget=$('budget').value===''?Infinity:Number($('budget').value);const found=listings.filter(a=>a.area.toLowerCase().includes(loc)&&(type==='all'||a.type===type)&&a.rate<=budget);cards.replaceChildren();$('count').textContent=`(${found.length})`;if(!found.length){const p=document.createElement('p');p.textContent='No matching demo listings. Try a different filter.';cards.append(p)}found.forEach(a=>{const card=document.createElement('article');card.className='card';const icon=document.createElement('div');icon.className='tractor';icon.textContent='🚜';const h=document.createElement('h3');h.textContent=a.name;const tag=document.createElement('span');tag.className='tag';tag.textContent=a.type;const p=document.createElement('p');p.textContent='📍 '+a.area+' · '+a.owner;const price=document.createElement('div');price.className='price';price.textContent='₹'+a.rate.toLocaleString('en-IN')+' / hour';const btn=document.createElement('button');btn.textContent='Request booking';btn.addEventListener('click',()=>{selected=a;$('chosen').textContent=a.name+' in '+a.area;$('bookingNotice').textContent='';$('booking').showModal();updateEstimate()});card.append(icon,h,tag,p,price,btn);cards.append(card)})}function updateEstimate(){if(selected){const h=Number($('hours').value);$('estimate').textContent=Number.isFinite(h)&&h>0&&h<=24?'Estimated cost: ₹'+(selected.rate*h).toLocaleString('en-IN')+' (excluding transport and extras)':'Enter 1–24 hours.'}}$('search').addEventListener('click',render);$('clear').addEventListener('click',()=>{$('location').value='';$('type').value='all';$('budget').value='';render()});$('owner').addEventListener('submit',e=>{e.preventDefault();const rate=Number($('ownerRate').value);if(!Number.isFinite(rate)||rate<1||rate>100000)return;listings.unshift({name:$('ownerType').value+' for rent',type:$('ownerType').value,area:$('ownerArea').value.trim(),rate,owner:$('ownerName').value.trim()});$('owner').reset();$('notice').textContent='Demo listing added on this page. It will disappear if you refresh.';render()});$('date').min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('hours').addEventListener('input',updateEstimate);$('close').addEventListener('click',()=>$('booking').close());$('bookingForm').addEventListener('submit',async e=>{e.preventDefault();if(!selected)return;const h=Number($('hours').value);if(h<1||h>24)return;const message=`Tractor rental inquiry\nEquipment: ${selected.name}\nArea: ${selected.area}\nDate: ${$('date').value}\nHours: ${h}\nEstimated equipment cost: ₹${selected.rate*h}\nFarmer: ${$('farmer').value}\nPhone: ${$('phone').value}\nPlease confirm availability and final charges.`;try{await navigator.clipboard.writeText(message);$('bookingNotice').textContent='Request copied! Paste it into a message to an equipment owner.'}catch{const box=document.createElement('textarea');box.value=message;box.rows=9;box.readOnly=true;$('bookingNotice').replaceChildren(box);box.select()}});render()})();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent Tractor | Farmer Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f8e9;
+      color: #24452b;
+    }
+
+    header {
+      background: linear-gradient(120deg, #14532d, #388e3c);
+      color: white;
+      text-align: center;
+      padding: 25px 15px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 32px;
+    }
+
+    header p {
+      margin-bottom: 0;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #2e7d32, #81c784);
+      color: white;
+      padding: 35px 20px;
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .hero h2 {
+      font-size: 30px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .stat, .card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 15px #00000012;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      color: #237a39;
+    }
+
+    .card {
+      margin-top: 20px;
+    }
+
+    .tractor-image {
+      background: linear-gradient(#dcedc8, #a5d6a7);
+      text-align: center;
+      padding: 35px;
+      border-radius: 12px;
+      font-size: 80px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid #a5c9a5;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button, .button {
+      display: inline-block;
+      background: #24783d;
+      color: white;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 16px;
+      margin: 5px 5px 5px 0;
+    }
+
+    button:hover, .button:hover {
+      background: #14532d;
+    }
+
+    .price {
+      font-size: 26px;
+      font-weight: bold;
+      color: #237a39;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #53735b;
+    }
+
+    @media (max-width: 600px) {
+      .hero h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>🚜 Rent Tractor</h1>
+    <p>🌾 Farmer & Nature Dashboard 🌱</p>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <h2>Welcome to Rent Tractor</h2>
+      <p>Helping farmers rent tractors easily and affordably.</p>
+      <p>🌿 Grow More • Rent Smarter • Farm Better 🌿</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <strong>1</strong>
+        Tractor Available
+      </div>
+
+      <div class="stat">
+        <strong>₹500</strong>
+        Rent Per Hour
+      </div>
+
+      <div class="stat">
+        <strong>Ichalkaranji</strong>
+        Location
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🔎 Search Tractor</h2>
+
+      <label for="search">Search by tractor or location</label>
+      <input
+        type="text"
+        id="search"
+        placeholder="Enter tractor name or village"
+        oninput="searchTractor()"
+      >
+    </section>
+
+    <section class="card" id="tractorCard">
+
+      <div class="tractor-image">🚜 🌾</div>
+
+      <h2>TATA Tractor</h2>
+
+      <p>👤 <b>Owner:</b> Prasad Ainapure</p>
+      <p>📍 <b>Location:</b> Ichalkaranji</p>
+      <p>📞 <b>Contact:</b> 7248929796</p>
+
+      <p class="price">₹500 / Hour</p>
+
+      <h3>🕒 Calculate Rental Cost</h3>
+
+      <label for="hours">Number of hours</label>
+      <input
+        type="number"
+        id="hours"
+        min="1"
+        max="100"
+        value="1"
+        oninput="calculateRent()"
+      >
+
+      <h3 id="total">Total Rent: ₹500</h3>
+
+      <a class="button" href="tel:7248929796">
+        📞 Call Owner
+      </a>
+
+      <button type="button" onclick="bookTractor()">
+        💬 WhatsApp Inquiry
+      </button>
+
+      <p>
+        <small>
+          Please confirm availability, transport charges
+          and final rental price with the owner.
+        </small>
+      </p>
+
+    </section>
+
+    <p id="noResults" class="hidden">
+      No matching tractor found.
+    </p>
+
+    <section class="card">
+      <h2>🌱 About Rent Tractor</h2>
+
+      <p>
+        Rent Tractor connects farmers with tractor owners
+        for convenient agricultural equipment rental.
+      </p>
+
+      <p>
+        Our goal is to make farming easier and help
+        farmers find tractors near their villages.
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    🌾 Rent Tractor © 2026 | Made for Farmers 🚜
+  </footer>
+
+  <script>
+    const hourlyRate = 500;
+
+    function calculateRent() {
+      const hours = Number(
+        document.getElementById("hours").value
+      );
+
+      const total = document.getElementById("total");
+
+      if (
+        !Number.isInteger(hours) ||
+        hours < 1 ||
+        hours > 100
+      ) {
+        total.textContent = "Enter 1 to 100 hours";
+        return;
+      }
+
+      const amount = hours * hourlyRate;
+
+      total.textContent =
+        "Total Rent: ₹" + amount.toLocaleString("en-IN");
+    }
+
+    function searchTractor() {
+      const search = document
+        .getElementById("search")
+        .value
+        .toLowerCase()
+        .trim();
+
+      const tractorDetails =
+        "tata tractor prasad ainapure ichalkaranji";
+
+      const card = document.getElementById("tractorCard");
+      const noResults = document.getElementById("noResults");
+
+      const found = tractorDetails.includes(search);
+
+      card.classList.toggle("hidden", !found);
+      noResults.classList.toggle("hidden", found);
+    }
+
+    function bookTractor() {
+      const hours = Number(
+        document.getElementById("hours").value
+      );
+
+      if (
+        !Number.isInteger(hours) ||
+        hours < 1 ||
+        hours > 100
+      ) {
+        alert("Please enter a valid number of hours.");
+        return;
+      }
+
+      const message =
+        "Hello Prasad Ainapure, " +
+        "I want to rent your TATA tractor in Ichalkaranji " +
+        "for " + hours + " hour(s). " +
+        "The listed price is ₹500 per hour. " +
+        "Is the tractor available?";
+
+      const whatsappURL =
+        "https://wa.me/917248929796?text=" +
+        encodeURIComponent(message);
+
+      window.open(whatsappURL, "_blank");
+    }
+  </script>
+
+</body>
+</html>
