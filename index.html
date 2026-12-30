@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rent Tractor | Farmer Dashboard</title>
-  <meta name="description" content="Rent a tractor in Ichalkaranji. Check the hourly rate, then call or WhatsApp the owner.">
+  <meta name="google-site-verification" content="eFRwLbRPBtZTaL7aurskLqn79XMecdymWjqFKvWRZvI" />
+  <title>Tractor on Rent in Ichalkaranji | Rent Tractor</title>
+  <meta name="description" content="Tractor on rent in Ichalkaranji. See the hourly rate, call the owner or list your own tractor. इचलकरंजीमध्ये ट्रॅक्टर भाड्याने.">
   <meta name="theme-color" content="#14532d">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>🚜</text></svg>">
 
@@ -24,7 +25,7 @@
     .hero svg { position:absolute; inset:auto 0 0 0; width:100%; height:100%; }
     .hero svg.hero-tractor { inset:auto 4% 8px auto; width:min(300px,55%); height:auto; }
     .sun { position:absolute; right:24px; top:24px; width:64px; height:64px; border-radius:50%; background:var(--gold); }
-    @media (max-width:600px) { .hero { min-height:390px; } .sun { display:none; } }
+    @media (max-width:600px) { .hero { min-height:460px; } .sun { display:none; } }
     .hero-text { position:relative; padding:24px; }
     .hero h1 { margin:0; font-size:clamp(28px,5vw,46px); line-height:1.2; color:var(--dark); }
     .hero p { margin:6px 0 14px; color:var(--dark); font-weight:600; }
@@ -93,15 +94,55 @@
     .check { display:flex; gap:10px; align-items:flex-start; margin:6px 0 14px; color:var(--ink); font-weight:400; }
     .check input { width:22px; min-height:22px; flex:none; margin:0; }
     .badge { display:inline-block; background:var(--leaf); color:var(--green); border-radius:999px; padding:2px 12px; font-weight:700; font-size:13px; }
+    /* Shop layout */
+    body { background:#fff; }
+    .shop-head { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); }
+    .head-row { max-width:1200px; margin:auto; padding:8px 16px; display:flex; align-items:center; gap:16px; }
+    .shop-head .logo { color:var(--dark); text-decoration:none; white-space:nowrap; }
+    .head-row input { flex:1; margin:0; border-radius:999px; min-width:0; }
+    nav { display:flex; gap:16px; }
+    nav a { color:var(--ink); text-decoration:none; font-weight:600; white-space:nowrap; }
+    .shop-head .lang-button { border-color:var(--line); color:var(--dark); background:#fff; box-shadow:none; }
+    @media (max-width:760px) {
+      .head-row { flex-wrap:wrap; justify-content:space-between; gap:8px; }
+      .head-row input { order:3; flex:1 0 100%; }
+      nav { display:none; }
+    }
+    .strip { border-bottom:1px solid var(--line); }
+    #brandList { max-width:1200px; margin:auto; padding:10px 16px; flex-wrap:nowrap; overflow-x:auto; gap:6px; }
+    .brand { flex:none; flex-direction:column; justify-content:flex-start; width:86px; background:none; box-shadow:none; padding:4px; border-radius:12px; font-size:12px; line-height:1.25; }
+    .brand::before { content:attr(data-initial); display:grid; place-items:center; width:54px; height:54px; margin-bottom:6px; border-radius:50%; background:var(--leaf); color:var(--green); font-size:22px; font-weight:800; }
+    .brand[aria-pressed="true"] { background:var(--leaf); color:var(--dark); }
+    .brand[aria-pressed="true"]::before { background:var(--green); color:#fff; }
+    .wrap { max-width:1200px; }
+    #available, #list { scroll-margin-top:130px; }
+    .section-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin:24px 0 12px; }
+    .section-head h2 { margin:0; font-size:24px; }
+    .section-head select { width:auto; min-width:200px; margin:0; }
+    #listings { grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)); align-items:start; }
+    .listing { background:#fff; transition:transform .2s, box-shadow .2s; }
+    @media (hover:hover) and (prefers-reduced-motion:no-preference) { .listing:hover { transform:translateY(-4px); box-shadow:0 18px 36px #10392a30; } }
+    .how { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; padding:0; list-style-position:inside; }
+    .how li { margin:0; font-weight:600; }
+    #list { margin-top:24px; }
+    footer a { color:#fff; }
   </style>
 </head>
 
 <body>
 
-  <header class="topbar"><div>
-    <span class="logo">🚜 <span data-i18n="title"></span></span>
-    <button type="button" class="lang-button" id="langButton"></button>
-  </div></header>
+  <header class="shop-head">
+    <div class="head-row">
+      <a class="logo" href="#">🚜 <span data-i18n="title"></span></a>
+      <input type="search" id="search" data-i18n-label="search">
+      <nav>
+        <a href="#available" data-i18n="available"></a>
+        <a href="#list" data-i18n="listTitle"></a>
+      </nav>
+      <button type="button" class="lang-button" id="langButton"></button>
+    </div>
+  </header>
+  <div class="strip"><div id="brandList"></div></div>
 
   <main class="wrap">
 
@@ -128,42 +169,24 @@
       <div class="stat"><b id="statPlace"></b><span data-i18n="location"></span></div>
     </section>
 
-    <div class="grid">
-      <div>
-        <section class="card">
-          <h2>🔎 <span data-i18n="searchTitle"></span></h2>
-          <div class="fields">
-            <div><label for="company" data-i18n="company"></label>
-              <select id="company"><option value="" data-i18n="all"></option></select></div>
-            <div><label for="search" data-i18n="search"></label>
-              <input type="search" id="search"></div>
-          </div>
-        </section>
-
-        <section class="card" id="available" style="scroll-margin-top:70px">
-          <h2>🚜 <span data-i18n="available"></span></h2>
-          <div id="listings"></div>
-          <p id="noResults" class="hidden" role="status" data-i18n="noResults"></p>
-          <p><small data-i18n="confirm"></small></p>
-        </section>
+    <section id="available">
+      <div class="section-head">
+        <h2 data-i18n="available"></h2>
+        <select id="company" data-i18n-label="company"><option value="" data-i18n="all"></option></select>
       </div>
+      <div id="listings"></div>
+      <p id="noResults" class="hidden" role="status" data-i18n="noResults"></p>
+      <p><small data-i18n="confirm"></small></p>
+    </section>
 
-      <aside>
-        <section class="card">
-          <h2>📋 <span data-i18n="how"></span></h2>
-          <ol class="steps">
-            <li data-i18n="step1"></li>
-            <li data-i18n="step2"></li>
-            <li data-i18n="step3"></li>
-          </ol>
-        </section>
-        <section class="card">
-          <h2>🌿 <span data-i18n="companies"></span></h2>
-          <p><small data-i18n="brandHint"></small></p>
-          <div id="brandList"></div>
-        </section>
-      </aside>
-    </div>
+    <section>
+      <div class="section-head"><h2 data-i18n="how"></h2></div>
+      <ol class="how">
+        <li class="card" data-i18n="step1"></li>
+        <li class="card" data-i18n="step2"></li>
+        <li class="card" data-i18n="step3"></li>
+      </ol>
+    </section>
 
     <section class="card" id="list" style="scroll-margin-top:70px">
       <h2>➕ <span data-i18n="listTitle"></span></h2>
@@ -190,7 +213,10 @@
 
   </main>
 
-  <footer data-i18n="footer"></footer>
+  <footer>
+    <p data-i18n="footer"></p>
+    <p><a href="#available" data-i18n="available"></a> · <a href="#list" data-i18n="listTitle"></a> · <a href="tel:+917248929796">📞 7248929796</a></p>
+  </footer>
 
   <script>
     // Add an owner here only after checking their documents, and set verified: true.
@@ -349,6 +375,7 @@
       button.type = "button";
       button.className = "brand";
       button.textContent = company;
+      button.dataset.initial = company[0];
       button.addEventListener("click", () => {
         companySelect.value = companySelect.value === company ? "" : company;
         filter();
@@ -462,6 +489,9 @@
       document.documentElement.lang = lang;
       $("langButton").textContent = lang === "en" ? "मराठी" : "English";
       searchInput.placeholder = t.searchHint;
+      document.querySelectorAll("[data-i18n-label]").forEach((el) => {
+        el.setAttribute("aria-label", t[el.dataset.i18nLabel]);
+      });
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         el.textContent = t[el.dataset.i18n];
