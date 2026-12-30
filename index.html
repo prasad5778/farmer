@@ -4,380 +4,683 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rent Tractor | Farmer Dashboard</title>
+  <meta name="description" content="Rent a tractor in Ichalkaranji. Check the hourly rate, then call or WhatsApp the owner.">
+  <meta name="theme-color" content="#14532d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='85'>🚜</text></svg>">
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    :root { --dark:#10392a; --green:#1f6f43; --leaf:#e6f2df; --gold:#f5b51b; --cream:#f7f5ec; --ink:#1d2b22; --muted:#5d6e62; --line:#e2e6d8; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin:0; font-family: system-ui, "Noto Sans Devanagari", Arial, sans-serif; background:var(--cream); color:var(--ink); line-height:1.5; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f8e9;
-      color: #24452b;
-    }
+    .topbar { position:sticky; top:0; z-index:5; background:var(--dark); color:white; }
+    .topbar div { max-width:1100px; margin:auto; padding:8px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .logo { font-weight:800; font-size:19px; }
 
-    header {
-      background: linear-gradient(120deg, #14532d, #388e3c);
-      color: white;
-      text-align: center;
-      padding: 25px;
-    }
+    .wrap { max-width:1100px; margin:auto; padding:16px; }
 
-    header h1 {
-      margin: 0;
-      font-size: 32px;
-    }
+    .hero { position:relative; overflow:hidden; border-radius:22px; background:linear-gradient(#bfe3f5,#f3f6d8); min-height:320px; }
+    .hero svg { position:absolute; inset:auto 0 0 0; width:100%; height:100%; }
+    .hero svg.hero-tractor { inset:auto 4% 8px auto; width:min(300px,55%); height:auto; }
+    .sun { position:absolute; right:24px; top:24px; width:64px; height:64px; border-radius:50%; background:var(--gold); }
+    @media (max-width:600px) { .hero { min-height:390px; } .sun { display:none; } }
+    .hero-text { position:relative; padding:24px; }
+    .hero h1 { margin:0; font-size:clamp(28px,5vw,46px); line-height:1.2; color:var(--dark); }
+    .hero p { margin:6px 0 14px; color:var(--dark); font-weight:600; }
 
-    .container {
-      max-width: 1050px;
-      margin: auto;
-      padding: 20px;
-    }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:16px 0; }
+    .stat { background:white; border:1px solid var(--line); border-top:4px solid var(--gold); border-radius:14px; padding:12px; }
+    .stat b { display:block; font-size:clamp(18px,3.5vw,28px); color:var(--green); }
+    .stat span { font-size:13px; color:var(--muted); }
 
-    .hero {
-      background: linear-gradient(120deg, #2e7d32, #81c784);
-      color: white;
-      padding: 35px 20px;
-      border-radius: 18px;
-      text-align: center;
-    }
+    .grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:16px; align-items:start; }
+    @media (max-width:800px) { .grid { grid-template-columns:minmax(0,1fr); } }
 
-    .card {
-      background: white;
-      border-radius: 15px;
-      padding: 20px;
-      margin-top: 20px;
-      box-shadow: 0 4px 15px #00000012;
-    }
+    .card { background:white; border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:16px; box-shadow:0 6px 20px #10392a0f; }
+    .card h2 { margin:0 0 12px; font-size:20px; }
 
-    .tractor-image {
-      background: linear-gradient(#dcedc8, #a5d6a7);
-      text-align: center;
-      padding: 35px;
-      border-radius: 12px;
-      font-size: 70px;
-    }
+    .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:0 14px; }
+    label { display:block; font-weight:600; font-size:14px; color:var(--muted); }
+    input, select { width:100%; min-height:48px; padding:10px 12px; margin:6px 0 12px; border:1px solid #c9d3c0; border-radius:12px; font:inherit; background:#fbfcf8; color:var(--ink); }
 
-    input, select {
-      width: 100%;
-      padding: 12px;
-      margin: 10px 0;
-      border: 1px solid #a5c9a5;
-      border-radius: 8px;
-      font-size: 16px;
-    }
+    button, .button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; background:var(--green); color:white; border:2px solid transparent; padding:10px 18px; border-radius:12px; cursor:pointer; font:inherit; font-weight:700; text-decoration:none; }
+    button:hover, .button:hover { filter:brightness(.92); }
+    :focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+    .lang-button { background:transparent; border-color:#ffffff80; min-height:40px; }
+    .cta { background:var(--gold); color:var(--dark); }
 
-    button, .button {
-      display: inline-block;
-      background: #24783d;
-      color: white;
-      border: none;
-      padding: 13px 18px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 16px;
-      text-decoration: none;
-      margin: 5px 5px 5px 0;
-    }
+    #listings { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .listing { border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+    .tractor-image { background:linear-gradient(#d8eefa 55%,#8fbf5a 55%); padding:12px; }
+    .tractor-image svg { display:block; width:100%; height:170px; }
+    .body { padding:16px; }
+    .head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+    .listing h3 { margin:0; font-size:22px; }
+    .listing p { margin:4px 0; }
+    .price { font-size:22px; font-weight:800; color:var(--green); background:var(--leaf); border-radius:10px; padding:2px 12px; }
 
-    button:hover, .button:hover {
-      background: #14532d;
-    }
+    .stepper { display:flex; gap:8px; margin:6px 0; }
+    .stepper input { margin:0; text-align:center; font-weight:700; }
+    .stepper button { width:56px; flex:none; font-size:22px; background:var(--leaf); color:var(--dark); }
+    .total { font-size:22px; font-weight:800; background:var(--dark); color:white; border-radius:12px; padding:12px 16px; margin:12px 0 !important; }
+    .actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px; }
+    .call { background:white; color:var(--green); border-color:var(--green); }
 
-    .price {
-      font-size: 26px;
-      font-weight: bold;
-      color: #237a39;
-    }
+    .steps { margin:0; padding-left:22px; }
+    .steps li { margin-bottom:8px; }
+    .steps li::marker { color:var(--green); font-weight:800; }
 
-    .hidden {
-      display: none;
-    }
+    #brandList { display:flex; flex-wrap:wrap; gap:8px; }
+    .brand { background:var(--leaf); color:var(--ink); font-weight:500; font-size:14px; min-height:40px; padding:6px 12px; border-radius:999px; }
+    .brand[aria-pressed="true"] { background:var(--green); color:white; }
 
-    #brandList {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 10px;
+    .hidden { display:none !important; }
+    footer { text-align:center; padding:24px; background:var(--dark); color:#d5e5d0; margin-top:8px; }
+    /* 3D depth */
+    .hero { box-shadow:0 14px 30px #10392a33; }
+    .hero #stage { position:absolute; right:0; bottom:0; width:min(520px,100%); height:260px; touch-action:pan-y; cursor:grab; }
+    .hero #stage canvas { display:block; }
+    #stage.ready + svg.hero-tractor { display:none; }
+    .stat { box-shadow:0 6px 0 #d5dccb, 0 12px 20px #10392a1f; transition:transform .15s; }
+    .card { box-shadow:0 2px 0 #d5dccb, 0 16px 34px #10392a1f; }
+    .listing { box-shadow:0 10px 24px #10392a24; }
+    button, .button { box-shadow:0 5px 0 #0b2a1f55; transition:transform .1s, box-shadow .1s; }
+    button:active, .button:active { transform:translateY(4px); box-shadow:0 1px 0 #0b2a1f55; }
+    @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+      .stat:hover { transform:perspective(500px) rotateX(8deg) translateY(-5px); }
     }
-
-    .brand-item {
-      background: #e8f5e9;
-      padding: 12px;
-      border-radius: 8px;
-    }
-
-    .status {
-      color: #237a39;
-      font-weight: bold;
-    }
-
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #53735b;
-    }
-
-    @media (max-width: 600px) {
-      header h1 {
-        font-size: 26px;
-      }
-
-      .hero {
-        padding: 25px 15px;
-      }
-    }
+    .check { display:flex; gap:10px; align-items:flex-start; margin:6px 0 14px; color:var(--ink); font-weight:400; }
+    .check input { width:22px; min-height:22px; flex:none; margin:0; }
+    .badge { display:inline-block; background:var(--leaf); color:var(--green); border-radius:999px; padding:2px 12px; font-weight:700; font-size:13px; }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <h1>🚜 Rent Tractor</h1>
-    <p>🌾 Farmer & Nature Dashboard 🌱</p>
-  </header>
+  <header class="topbar"><div>
+    <span class="logo">🚜 <span data-i18n="title"></span></span>
+    <button type="button" class="lang-button" id="langButton"></button>
+  </div></header>
 
-  <main class="container">
+  <main class="wrap">
 
     <section class="hero">
-      <h2>Welcome to Rent Tractor</h2>
-      <p>Grow More • Rent Smarter • Farm Better</p>
+      <svg viewBox="0 0 800 320" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 230Q200 160 420 225T800 205V320H0z" fill="#9cc765"/>
+        <path d="M0 265Q260 220 500 268T800 255V320H0z" fill="#5d9b45"/>
+        <path d="M0 320L240 272M180 320L360 275M390 320L470 280M620 320L580 278M800 310L660 276" stroke="#3f7a34" stroke-width="7" fill="none"/>
+      </svg>
+      <span class="sun"></span>
+      <div id="stage" aria-hidden="true"></div>
+      <svg class="hero-tractor" viewBox="0 0 240 150" aria-hidden="true"><path d="M70 82V30h66l12 52z" fill="#bfe3f5" stroke="#10392a" stroke-width="6" stroke-linejoin="round"/><path d="M62 30h82" stroke="#10392a" stroke-width="8" stroke-linecap="round"/><path d="M45 80h165a8 8 0 018 8v30H45z" fill="#d9432f"/><path d="M178 80V48" stroke="#10392a" stroke-width="7" stroke-linecap="round"/><circle cx="68" cy="108" r="38" fill="#1d2b22"/><circle cx="68" cy="108" r="17" fill="#f5b51b"/><circle cx="188" cy="124" r="23" fill="#1d2b22"/><circle cx="188" cy="124" r="10" fill="#f5b51b"/></svg>
+      <div class="hero-text">
+        <h1 data-i18n="heading"></h1>
+        <p data-i18n="tagline"></p>
+        <a class="button cta" href="#available" data-i18n="cta"></a>
+        <a class="button" href="#list" data-i18n="listTitle"></a>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>🔎 Search Tractor</h2>
-
-      <label for="company">Select Tractor Company</label>
-      <select id="company">
-        <option value="">All Companies</option>
-      </select>
-
-      <label for="search">Search Tractor or Location</label>
-      <input
-        type="text"
-        id="search"
-        placeholder="Enter tractor name or village"
-      >
+    <section class="stats">
+      <div class="stat"><b id="statCount"></b><span data-i18n="statCount"></span></div>
+      <div class="stat"><b id="statRate"></b><span data-i18n="statRate"></span></div>
+      <div class="stat"><b id="statPlace"></b><span data-i18n="location"></span></div>
     </section>
 
-    <section class="card">
-      <h2>🚜 Available Tractor</h2>
+    <div class="grid">
+      <div>
+        <section class="card">
+          <h2>🔎 <span data-i18n="searchTitle"></span></h2>
+          <div class="fields">
+            <div><label for="company" data-i18n="company"></label>
+              <select id="company"><option value="" data-i18n="all"></option></select></div>
+            <div><label for="search" data-i18n="search"></label>
+              <input type="search" id="search"></div>
+          </div>
+        </section>
 
-      <div id="tractorCard">
-        <div class="tractor-image">🚜 🌾</div>
-
-        <h2>TATA Tractor</h2>
-
-        <p>👤 <b>Owner:</b> Prasad Ainapure</p>
-        <p>📍 <b>Location:</b> Ichalkaranji</p>
-        <p class="price">₹500 / Hour</p>
-
-        <h3>🕒 Calculate Rental Cost</h3>
-
-        <label for="hours">Number of Hours</label>
-        <input
-          type="number"
-          id="hours"
-          min="1"
-          max="100"
-          value="1"
-        >
-
-        <h3 id="total">Total Rent: ₹500</h3>
-
-        <a class="button" href="tel:7248929796">
-          📞 Call Owner
-        </a>
-
-        <button type="button" id="whatsappButton">
-          💬 Enquiry on Owner's WhatsApp
-        </button>
-
-        <p id="messageStatus" class="status" aria-live="polite"></p>
-
-        <p>
-          <small>
-            Confirm availability, transport charges and final
-            rental price with the owner before booking.
-          </small>
-        </p>
+        <section class="card" id="available" style="scroll-margin-top:70px">
+          <h2>🚜 <span data-i18n="available"></span></h2>
+          <div id="listings"></div>
+          <p id="noResults" class="hidden" role="status" data-i18n="noResults"></p>
+          <p><small data-i18n="confirm"></small></p>
+        </section>
       </div>
 
-      <p id="noResults" class="hidden">
-        No matching tractor available yet.
-      </p>
-    </section>
+      <aside>
+        <section class="card">
+          <h2>📋 <span data-i18n="how"></span></h2>
+          <ol class="steps">
+            <li data-i18n="step1"></li>
+            <li data-i18n="step2"></li>
+            <li data-i18n="step3"></li>
+          </ol>
+        </section>
+        <section class="card">
+          <h2>🌿 <span data-i18n="companies"></span></h2>
+          <p><small data-i18n="brandHint"></small></p>
+          <div id="brandList"></div>
+        </section>
+      </aside>
+    </div>
 
-    <section class="card">
-      <h2>🌿 Tractor Companies</h2>
-      <div id="brandList"></div>
-
-      <p>
-        <small>
-          Only TATA currently has a rental listing.
-          Other brands are available for browsing.
-        </small>
-      </p>
+    <section class="card" id="list" style="scroll-margin-top:70px">
+      <h2>➕ <span data-i18n="listTitle"></span></h2>
+      <p data-i18n="listIntro"></p>
+      <form id="ownerForm">
+        <div class="fields">
+          <div><label for="oName" data-i18n="yourName"></label><input id="oName" required maxlength="60" autocomplete="name"></div>
+          <div><label for="oPhone" data-i18n="mobile"></label><input id="oPhone" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" inputmode="numeric" autocomplete="tel-national"></div>
+          <div><label for="oVillage" data-i18n="village"></label><input id="oVillage" required maxlength="60"></div>
+          <div><label for="oCompany" data-i18n="company"></label><select id="oCompany" required><option value="" data-i18n="choose"></option></select></div>
+          <div><label for="oRate" data-i18n="rate"></label><input id="oRate" type="number" required min="1" max="10000" inputmode="numeric"></div>
+        </div>
+        <div class="fields">
+          <div><label for="fRc" data-i18n="docRc"></label><input id="fRc" type="file" required accept="image/jpeg,image/png,application/pdf"></div>
+          <div><label for="fInsurance" data-i18n="docInsurance"></label><input id="fInsurance" type="file" required accept="image/jpeg,image/png,application/pdf"></div>
+          <div><label for="fId" data-i18n="docId"></label><input id="fId" type="file" required accept="image/jpeg,image/png,application/pdf"></div>
+          <div><label for="fPhoto" data-i18n="docPhoto"></label><input id="fPhoto" type="file" required accept="image/jpeg,image/png"></div>
+        </div>
+        <label class="check"><input type="checkbox" required><span data-i18n="consent"></span></label>
+        <button type="submit" id="oSubmit" data-i18n="send"></button>
+        <p id="formStatus" role="status"></p>
+      </form>
     </section>
 
   </main>
 
-  <footer>
-    🌾 Rent Tractor | Made for Farmers 🚜
-  </footer>
+  <footer data-i18n="footer"></footer>
 
   <script>
-    const companies = [
-      "Mahindra",
-      "Swaraj",
-      "Sonalika",
-      "TAFE",
-      "Massey Ferguson",
-      "Eicher",
-      "Escorts Kubota",
-      "Farmtrac",
-      "Powertrac",
-      "ACE",
-      "VST",
-      "Indo Farm",
-      "Preet",
-      "Captain",
-      "Standard",
-      "Force Motors",
-      "John Deere",
-      "New Holland",
-      "Kubota",
-      "CLAAS",
-      "Case IH",
-      "Fendt",
-      "Deutz-Fahr",
-      "Valtra",
-      "SAME",
-      "Landini",
-      "McCormick",
-      "Yanmar",
-      "Zetor",
-      "Lamborghini Trattori",
-      "TATA"
+    // Add an owner here only after checking their documents, and set verified: true.
+    // Never put documents or ID numbers in this file or repository: it is public.
+    const tractors = [
+      {
+        company: "TATA",
+        owner: { en: "Prasad Ainapure", mr: "प्रसाद ऐनापुरे" },
+        location: { en: "Ichalkaranji", mr: "इचलकरंजी" },
+        phone: "7248929796",
+        hourlyRate: 500
+      }
     ];
 
-    const owner = {
-      name: "Prasad Ainapure",
-      phone: "7248929796",
-      tractor: "TATA",
-      location: "Ichalkaranji",
-      hourlyRate: 500
+    const companies = [
+      "TATA", "Mahindra", "Swaraj", "Sonalika", "TAFE", "Massey Ferguson",
+      "Eicher", "Escorts Kubota", "Farmtrac", "Powertrac", "ACE", "VST",
+      "Indo Farm", "Preet", "Captain", "Standard", "Force Motors",
+      "John Deere", "New Holland", "Kubota", "CLAAS", "Case IH", "Fendt",
+      "Deutz-Fahr", "Valtra", "SAME", "Landini", "McCormick", "Yanmar",
+      "Zetor", "Lamborghini Trattori"
+    ];
+
+    const text = {
+      en: {
+        sending: "Uploading, please wait…",
+        sent: "✔ Received. Your tractor will appear after your documents are checked.",
+        failed: "Could not submit. Check your internet and try again.",
+        tooBig: "Each file must be 5 MB or smaller.",
+        notReady: "Online registration is not switched on yet.",
+        title: "Rent Tractor",
+        tagline: "Grow More • Rent Smarter • Farm Better",
+        heading: "Rent a tractor near you",
+        cta: "See tractors ↓",
+        statCount: "Tractors listed",
+        statRate: "Starting rate / hour",
+        how: "How it works",
+        step1: "Choose the date and number of hours.",
+        step2: "Send the enquiry on WhatsApp or call the owner.",
+        step3: "Confirm availability and price before booking.",
+        listTitle: "List your tractor",
+        listIntro: "Fill in your details and upload the documents (JPG, PNG or PDF, up to 5 MB each). Your tractor is listed only after they are checked.",
+        docRc: "Tractor RC (registration certificate)",
+        docInsurance: "Valid insurance",
+        docId: "Your photo ID (if Aadhaar, send a masked copy)",
+        docPhoto: "Photo of the tractor",
+        yourName: "Your name",
+        mobile: "Mobile number (10 digits)",
+        village: "Village",
+        rate: "Rent per hour (₹)",
+        choose: "Choose company",
+        other: "Other",
+        consent: "These details are correct. I agree to my documents being checked, and if approved, my name, village, mobile number and rate being shown on this website.",
+        send: "Submit for checking",
+        verified: "✔ Documents checked",
+        searchTitle: "Search Tractor",
+        company: "Tractor company",
+        all: "All companies",
+        search: "Name or village",
+        searchHint: "Enter tractor, owner or village",
+        available: "Available Tractors",
+        noResults: "No matching tractor available yet.",
+        confirm: "Confirm availability, transport charges and final price with the owner before booking.",
+        companies: "Tractor Companies",
+        brandHint: "Tap a company to see its rental listings.",
+        footer: "🌾 Rent Tractor | Made for Farmers 🚜",
+        tractor: "Tractor",
+        owner: "Owner",
+        location: "Location",
+        perHour: "/ hour",
+        date: "Date needed (optional)",
+        hours: "Number of hours",
+        less: "One hour less",
+        more: "One hour more",
+        total: "Estimated rent",
+        invalid: "Enter 1 to 100 hours",
+        call: "📞 Call owner",
+        whatsapp: "💬 Enquire on WhatsApp",
+        message: (d) => `Hello ${d.owner}, I want to rent your ${d.company} tractor in ${d.location} for ${d.hours} hour(s)${d.date ? " on " + d.date : ""}. The estimated rent is ₹${d.total} at ₹${d.rate} per hour. Is the tractor available?`
+      },
+      mr: {
+        sending: "अपलोड होत आहे, कृपया थांबा…",
+        sent: "✔ माहिती मिळाली. कागदपत्रे तपासल्यानंतर तुमचा ट्रॅक्टर दिसेल.",
+        failed: "पाठवता आले नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.",
+        tooBig: "प्रत्येक फाईल 5 MB किंवा त्यापेक्षा लहान असावी.",
+        notReady: "ऑनलाइन नोंदणी अजून सुरू झालेली नाही.",
+        title: "ट्रॅक्टर भाड्याने",
+        tagline: "जास्त पिकवा • हुशारीने भाड्याने घ्या • उत्तम शेती करा",
+        heading: "तुमच्या जवळ ट्रॅक्टर भाड्याने घ्या",
+        cta: "ट्रॅक्टर पहा ↓",
+        statCount: "नोंदणीकृत ट्रॅक्टर",
+        statRate: "सुरुवातीचे भाडे / तास",
+        how: "कसे काम करते",
+        step1: "तारीख आणि तास निवडा.",
+        step2: "WhatsApp वर चौकशी पाठवा किंवा मालकाला फोन करा.",
+        step3: "बुकिंगपूर्वी उपलब्धता आणि भाडे निश्चित करा.",
+        listTitle: "तुमचा ट्रॅक्टर नोंदवा",
+        listIntro: "तुमची माहिती भरा आणि कागदपत्रे अपलोड करा (JPG, PNG किंवा PDF, प्रत्येकी 5 MB पर्यंत). तपासणीनंतरच ट्रॅक्टर यादीत येईल.",
+        docRc: "ट्रॅक्टरचे RC (नोंदणी प्रमाणपत्र)",
+        docInsurance: "चालू विमा",
+        docId: "तुमचे फोटो ओळखपत्र (आधार असल्यास मास्क केलेली प्रत)",
+        docPhoto: "ट्रॅक्टरचा फोटो",
+        yourName: "तुमचे नाव",
+        mobile: "मोबाईल नंबर (१० अंक)",
+        village: "गाव",
+        rate: "प्रति तास भाडे (₹)",
+        choose: "कंपनी निवडा",
+        other: "इतर",
+        consent: "ही माहिती बरोबर आहे. माझी कागदपत्रे तपासण्यास आणि मंजुरी मिळाल्यास माझे नाव, गाव, मोबाईल नंबर व भाडे वेबसाइटवर दाखवण्यास माझी संमती आहे.",
+        send: "तपासणीसाठी पाठवा",
+        verified: "✔ कागदपत्रे तपासली",
+        searchTitle: "ट्रॅक्टर शोधा",
+        company: "ट्रॅक्टर कंपनी",
+        all: "सर्व कंपन्या",
+        search: "नाव किंवा गाव",
+        searchHint: "ट्रॅक्टर, मालक किंवा गावाचे नाव लिहा",
+        available: "उपलब्ध ट्रॅक्टर",
+        noResults: "असा ट्रॅक्टर अजून उपलब्ध नाही.",
+        confirm: "बुकिंग करण्यापूर्वी उपलब्धता, वाहतूक खर्च आणि अंतिम भाडे मालकाकडून निश्चित करा.",
+        companies: "ट्रॅक्टर कंपन्या",
+        brandHint: "भाड्याचे ट्रॅक्टर पाहण्यासाठी कंपनीवर टॅप करा.",
+        footer: "🌾 ट्रॅक्टर भाड्याने | शेतकऱ्यांसाठी 🚜",
+        tractor: "ट्रॅक्टर",
+        owner: "मालक",
+        location: "ठिकाण",
+        perHour: "/ तास",
+        date: "कोणत्या तारखेला (ऐच्छिक)",
+        hours: "किती तास",
+        less: "एक तास कमी",
+        more: "एक तास जास्त",
+        total: "अंदाजे भाडे",
+        invalid: "१ ते १०० तास लिहा",
+        call: "📞 मालकाला फोन करा",
+        whatsapp: "💬 WhatsApp वर चौकशी करा",
+        message: (d) => `नमस्कार ${d.owner}, मला ${d.location} येथील तुमचा ${d.company} ट्रॅक्टर ${d.date ? d.date + " रोजी " : ""}${d.hours} तासांसाठी भाड्याने हवा आहे. ₹${d.rate} प्रति तास प्रमाणे अंदाजे भाडे ₹${d.total} होते. ट्रॅक्टर उपलब्ध आहे का?`
+      }
     };
 
-    const companySelect = document.getElementById("company");
-    const brandList = document.getElementById("brandList");
-    const searchInput = document.getElementById("search");
-    const hoursInput = document.getElementById("hours");
-    const totalElement = document.getElementById("total");
-    const tractorCard = document.getElementById("tractorCard");
-    const noResults = document.getElementById("noResults");
-    const messageStatus = document.getElementById("messageStatus");
+    const $ = (id) => document.getElementById(id);
+    const companySelect = $("company");
+    const searchInput = $("search");
 
-    companies.forEach(function(company) {
-      const option = document.createElement("option");
-      option.value = company;
-      option.textContent = company;
-      companySelect.appendChild(option);
+    function loadLanguage() {
+      try { return localStorage.getItem("lang") === "mr" ? "mr" : "en"; }
+      catch (e) { return "en"; }
+    }
 
-      const item = document.createElement("div");
-      item.className = "brand-item";
-      item.textContent = "🚜 " + company;
-      brandList.appendChild(item);
+    let lang = loadLanguage();
+    const cards = [];
+    const brandButtons = [];
+
+    companies.forEach((company) => {
+      companySelect.add(new Option(company, company));
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "brand";
+      button.textContent = company;
+      button.addEventListener("click", () => {
+        companySelect.value = companySelect.value === company ? "" : company;
+        filter();
+        $("available").scrollIntoView();
+      });
+      $("brandList").appendChild(button);
+      brandButtons.push(button);
     });
 
-    function getValidHours() {
-      const raw = hoursInput.value.trim();
-      const hours = Number(raw);
+    // Today's date in the visitor's own time zone, as YYYY-MM-DD.
+    const now = new Date();
+    const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-      if (
-        raw === "" ||
-        !Number.isInteger(hours) ||
-        hours < 1 ||
-        hours > 100
-      ) {
-        return null;
+    function addCard(tractor, i) {
+      const card = document.createElement("article");
+      card.className = "listing";
+      card.innerHTML = `
+        <div class="tractor-image"><svg viewBox="0 0 240 150" aria-hidden="true"><path d="M70 82V30h66l12 52z" fill="#bfe3f5" stroke="#10392a" stroke-width="6" stroke-linejoin="round"/><path d="M62 30h82" stroke="#10392a" stroke-width="8" stroke-linecap="round"/><path d="M45 80h165a8 8 0 018 8v30H45z" fill="#d9432f"/><path d="M178 80V48" stroke="#10392a" stroke-width="7" stroke-linecap="round"/><circle cx="68" cy="108" r="38" fill="#1d2b22"/><circle cx="68" cy="108" r="17" fill="#f5b51b"/><circle cx="188" cy="124" r="23" fill="#1d2b22"/><circle cx="188" cy="124" r="10" fill="#f5b51b"/></svg></div>
+        <div class="body">
+        <div class="head"><h3 data-name></h3><span class="price"></span></div>
+        <p class="badge hidden" data-label="verified"></p>
+        <p>👤 <b data-label="owner"></b>: <span data-owner></span></p>
+        <p>📍 <b data-label="location"></b>: <span data-location></span></p>
+        <label for="date${i}" data-label="date"></label>
+        <input type="date" id="date${i}" min="${today}">
+        <label for="hours${i}" data-label="hours"></label>
+        <div class="stepper">
+          <button type="button" data-step="-1">−</button>
+          <input type="number" id="hours${i}" min="1" max="100" value="1" inputmode="numeric">
+          <button type="button" data-step="1">+</button>
+        </div>
+        <p class="total" aria-live="polite"></p>
+        <div class="actions">
+          <a class="button whatsapp" target="_blank" rel="noopener"></a>
+          <a class="button call" href="tel:+91${tractor.phone}"></a>
+        </div>
+        </div>`;
+
+      const hoursInput = card.querySelector('input[type="number"]');
+      const dateInput = card.querySelector('input[type="date"]');
+      const whatsapp = card.querySelector(".whatsapp");
+
+      function update() {
+        const t = text[lang];
+        const hours = Number(hoursInput.value);
+        const valid = Number.isInteger(hours) && hours >= 1 && hours <= 100;
+        const total = (hours * tractor.hourlyRate).toLocaleString("en-IN");
+
+        card.querySelector(".total").textContent =
+          valid ? `${t.total}: ₹${total}` : t.invalid;
+
+        // Without an href the link is inactive until the hours are valid.
+        whatsapp.classList.toggle("hidden", !valid);
+        if (!valid) { whatsapp.removeAttribute("href"); return; }
+
+        const message = t.message({
+          owner: tractor.owner[lang],
+          company: tractor.company,
+          location: tractor.location[lang],
+          hours,
+          total,
+          rate: tractor.hourlyRate,
+          date: dateInput.value.split("-").reverse().join("/")
+        });
+
+        whatsapp.href = `https://wa.me/91${tractor.phone}?text=${encodeURIComponent(message)}`;
       }
 
-      return hours;
+      card.querySelectorAll("[data-step]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const next = (Number(hoursInput.value) || 0) + Number(button.dataset.step);
+          hoursInput.value = Math.min(100, Math.max(1, Math.round(next)));
+          update();
+        });
+      });
+
+      hoursInput.addEventListener("input", update);
+      dateInput.addEventListener("input", update);
+
+      card.querySelector(".badge").classList.toggle("hidden", !tractor.verified);
+      $("listings").appendChild(card);
+      cards.push({ card, tractor, update });
+    }
+    tractors.forEach(addCard);
+
+    function filter() {
+      const company = companySelect.value;
+      const query = searchInput.value.toLowerCase().trim();
+      let count = 0;
+
+      cards.forEach(({ card, tractor }) => {
+        const details = [
+          tractor.company, "tractor", "ट्रॅक्टर",
+          tractor.owner.en, tractor.owner.mr,
+          tractor.location.en, tractor.location.mr
+        ].join(" ").toLowerCase();
+
+        const match = (!company || company === tractor.company) && details.includes(query);
+        card.classList.toggle("hidden", !match);
+        if (match) count++;
+      });
+
+      $("noResults").classList.toggle("hidden", count > 0);
+      brandButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", button.textContent === company);
+      });
     }
 
-    function calculateRent() {
-      const hours = getValidHours();
+    function render() {
+      const t = text[lang];
+      document.documentElement.lang = lang;
+      $("langButton").textContent = lang === "en" ? "मराठी" : "English";
+      searchInput.placeholder = t.searchHint;
 
-      if (hours === null) {
-        totalElement.textContent = "Enter 1 to 100 hours";
-        return;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t[el.dataset.i18n];
+      });
+
+      $("statCount").textContent = tractors.length;
+      $("statRate").textContent = "₹" + Math.min(...tractors.map((x) => x.hourlyRate));
+      $("statPlace").textContent = [...new Set(tractors.map((x) => x.location[lang]))].join(", ");
+
+      cards.forEach(({ card, tractor, update }) => {
+        card.querySelectorAll("[data-label]").forEach((el) => {
+          el.textContent = t[el.dataset.label];
+        });
+        card.querySelector("[data-name]").textContent = `${tractor.company} ${t.tractor}`;
+        card.querySelector("[data-owner]").textContent = tractor.owner[lang];
+        card.querySelector("[data-location]").textContent = tractor.location[lang];
+        card.querySelector(".price").textContent = `₹${tractor.hourlyRate} ${t.perHour}`;
+        card.querySelector('[data-step="-1"]').setAttribute("aria-label", t.less);
+        card.querySelector('[data-step="1"]').setAttribute("aria-label", t.more);
+        card.querySelector(".call").textContent = t.call;
+        card.querySelector(".whatsapp").textContent = t.whatsapp;
+        update();
+      });
+      showStatus(statusKey);
+    }
+
+    companies.forEach((company) => $("oCompany").add(new Option(company, company)));
+    const otherOption = new Option("", "Other");
+    otherOption.dataset.i18n = "other";
+    $("oCompany").add(otherOption);
+
+    // Paste your two values from Supabase: Project Settings > API.
+    // Use only the public "anon" / "publishable" key, never the secret one.
+    const SUPABASE_URL = "https://xsujfozpuwinbqpuylpm.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_IyM_I4ISZtB-DUJQCQbgVQ_K-aj8EJg";
+    const connected = Boolean(SUPABASE_URL && SUPABASE_KEY);
+    const headers = { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY };
+
+    let statusKey = connected ? "" : "notReady";
+    function showStatus(key) {
+      statusKey = key;
+      $("formStatus").textContent = key ? text[lang][key] : "";
+    }
+    $("oSubmit").disabled = !connected;
+
+    async function send(path, options) {
+      const response = await fetch(SUPABASE_URL + path, options);
+      if (!response.ok) throw new Error(response.status);
+    }
+
+    $("ownerForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const value = (id) => $(id).value.trim();
+      const files = { rc: $("fRc").files[0], insurance: $("fInsurance").files[0], id: $("fId").files[0], photo: $("fPhoto").files[0] };
+      if (Object.values(files).some((file) => file.size > 5 * 1024 * 1024)) return showStatus("tooBig");
+
+      $("oSubmit").disabled = true;
+      showStatus("sending");
+      const folder = Date.now() + "-" + Math.random().toString(36).slice(2, 10);
+      try {
+        for (const [kind, file] of Object.entries(files)) {
+          const extension = { "image/png": "png", "application/pdf": "pdf" }[file.type] || "jpg";
+          await send(`/storage/v1/object/owner-docs/${folder}/${kind}.${extension}`, {
+            method: "POST", headers: { ...headers, "Content-Type": file.type }, body: file
+          });
+        }
+        await send("/rest/v1/owner_requests", {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({
+            name: value("oName"), phone: value("oPhone"), village: value("oVillage"),
+            company: value("oCompany"), rate: Number(value("oRate")), consent: true, folder
+          })
+        });
+        $("ownerForm").reset();
+        showStatus("sent");
+      } catch (error) {
+        console.warn(error);
+        showStatus("failed");
       }
+      $("oSubmit").disabled = false;
+    });
 
-      const amount = hours * owner.hourlyRate;
-
-      totalElement.textContent =
-        "Total Rent: ₹" + amount.toLocaleString("en-IN");
-    }
-
-    function searchTractor() {
-      const selectedCompany = companySelect.value;
-      const search = searchInput.value.toLowerCase().trim();
-
-      const tractorDetails =
-        "tata tractor Prasad Ainapure ichalkaranji";
-
-      const found =
-        (selectedCompany === "" ||
-          selectedCompany === owner.tractor) &&
-        tractorDetails.includes(search);
-
-      tractorCard.classList.toggle("hidden", !found);
-      noResults.classList.toggle("hidden", found);
-    }
-
-    function bookTractor() {
-      const hours = getValidHours();
-
-      if (hours === null) {
-        messageStatus.textContent =
-          "Please enter 1 to 100 rental hours.";
-        return;
+    // Show owners you have approved.
+    async function loadApproved() {
+      if (!connected) return;
+      try {
+        const response = await fetch(SUPABASE_URL + "/rest/v1/owner_requests?select=name,phone,village,company,rate", { headers });
+        if (!response.ok) throw new Error(response.status);
+        for (const row of await response.json()) {
+          const tractor = {
+            company: row.company, phone: row.phone, hourlyRate: row.rate, verified: true,
+            owner: { en: row.name, mr: row.name }, location: { en: row.village, mr: row.village }
+          };
+          tractors.push(tractor);
+          addCard(tractor, cards.length);
+        }
+        render();
+        filter();
+      } catch (error) {
+        console.warn(error);
       }
-
-      const amount = hours * owner.hourlyRate;
-
-      const message =
-        "Hello " + owner.name + ", " +
-        "I want to rent your " + owner.tractor +
-        " tractor in " + owner.location +
-        " for " + hours + " hour(s). " +
-        "The estimated rent is ₹" + amount +
-        " at ₹" + owner.hourlyRate +
-        " per hour. Is the tractor available?";
-
-      const whatsappURL =
-        "https://wa.me/91" +
-        owner.phone +
-        "?text=" +
-        encodeURIComponent(message);
-
-      messageStatus.textContent =
-        "Opening the owner's WhatsApp chat. Press Send to submit your enquiry.";
-
-      window.location.href = whatsappURL;
     }
 
-    companySelect.addEventListener("change", searchTractor);
-    searchInput.addEventListener("input", searchTractor);
-    hoursInput.addEventListener("input", calculateRent);
+    $("langButton").addEventListener("click", () => {
+      lang = lang === "en" ? "mr" : "en";
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+      render();
+    });
 
-    document
-      .getElementById("whatsappButton")
-      .addEventListener("click", bookTractor);
+    companySelect.addEventListener("change", filter);
+    searchInput.addEventListener("input", filter);
 
-    calculateRent();
-    searchTractor();
+    render();
+    filter();
+    loadApproved();
+  </script>
+
+  <script type="module">
+    // 3D tractor. If it cannot load, the flat drawing stays on screen.
+    try {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+      const stage = document.getElementById("stage");
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(32, 2, 0.1, 100);
+      camera.position.set(0, 2.9, 8.6);
+      camera.lookAt(0, 1.55, 0);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x557744, 2));
+      const sun = new THREE.DirectionalLight(0xfff2cc, 2);
+      sun.position.set(4, 8, 5);
+      sun.castShadow = true;
+      scene.add(sun);
+
+      const tractor = new THREE.Group();
+      const paint = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.55 });
+      const red = paint(0xd9432f), dark = paint(0x1d2b22), gold = paint(0xf5b51b), grey = paint(0x6b7470);
+      const glass = new THREE.MeshStandardMaterial({ color: 0xbfe3f5, transparent: true, opacity: 0.55 });
+
+      function add(parent, geometry, material, x, y, z) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        parent.add(mesh);
+        return mesh;
+      }
+      const box = (w, h, d, m, x, y, z) => add(tractor, new THREE.BoxGeometry(w, h, d), m, x, y, z);
+      const rod = (r, h, m, x, y, z) => add(tractor, new THREE.CylinderGeometry(r, r, h, 16), m, x, y, z);
+
+      box(3.2, 0.4, 0.8, grey, 0.2, 0.85, 0);        // chassis
+      box(1.8, 0.75, 0.95, red, 0.85, 1.38, 0);      // bonnet
+      box(0.08, 0.6, 0.8, dark, 1.79, 1.38, 0);      // grille
+      box(1.3, 0.3, 1.2, red, -0.75, 1.25, 0);       // cab floor
+      box(1.0, 1.0, 1.05, glass, -0.7, 2.1, 0);      // cab glass
+      for (const x of [-1.2, -0.2]) for (const z of [-0.55, 0.55]) rod(0.05, 1.2, dark, x, 2.0, z);
+      box(1.45, 0.14, 1.4, red, -0.7, 2.67, 0);      // roof
+      rod(0.08, 1.0, dark, 1.0, 2.2, 0.2);           // exhaust
+      for (const z of [-0.32, 0.32]) add(tractor, new THREE.SphereGeometry(0.11, 16, 12), gold, 1.82, 1.6, z);
+
+      const wheels = [];
+      function wheel(radius, width, x, z) {
+        const group = new THREE.Group();
+        group.position.set(x, radius, z);
+        add(group, new THREE.CylinderGeometry(radius, radius, width, 32), dark, 0, 0, 0).rotation.x = Math.PI / 2;
+        add(group, new THREE.CylinderGeometry(radius * 0.48, radius * 0.48, width + 0.04, 24), gold, 0, 0, 0).rotation.x = Math.PI / 2;
+        for (let i = 0; i < 16; i++) {             // tyre treads
+          const a = (i / 16) * Math.PI * 2;
+          add(group, new THREE.BoxGeometry(0.14, 0.1, width), dark, Math.cos(a) * radius, Math.sin(a) * radius, 0).rotation.z = a + Math.PI / 2;
+        }
+        add(group, new THREE.BoxGeometry(radius * 0.8, 0.09, width + 0.08), grey, 0, 0, 0);
+        tractor.add(group);
+        wheels.push({ group, radius });
+      }
+      for (const side of [-1, 1]) {
+        wheel(0.95, 0.45, -0.85, side * 0.85);
+        wheel(0.55, 0.32, 1.35, side * 0.72);
+        box(1.2, 0.12, 0.55, red, -0.85, 2.0, side * 0.85); // mudguard
+      }
+      scene.add(tractor);
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.25 }));
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      stage.appendChild(renderer.domElement);
+      function resize() {
+        const w = stage.clientWidth, h = stage.clientHeight;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      new ResizeObserver(resize).observe(stage);
+      resize();
+
+      // Turns gently; drag to spin it.
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let turn = -0.5, lastX = null, time = 0;
+      stage.addEventListener("pointerdown", (e) => { lastX = e.clientX; stage.setPointerCapture(e.pointerId); });
+      stage.addEventListener("pointermove", (e) => {
+        if (lastX === null) return;
+        turn += (e.clientX - lastX) * 0.012;
+        lastX = e.clientX;
+      });
+      for (const type of ["pointerup", "pointercancel"]) stage.addEventListener(type, () => { lastX = null; });
+
+      renderer.setAnimationLoop(() => {
+        if (!still) { time += 0.008; wheels.forEach((w) => { w.group.rotation.z -= 0.012 / w.radius; }); }
+        tractor.rotation.y = turn + Math.sin(time) * 0.35;
+        renderer.render(scene, camera);
+      });
+      stage.classList.add("ready");
+    } catch (error) {
+      console.warn("3D view unavailable", error);
+    }
   </script>
 
 </body>
